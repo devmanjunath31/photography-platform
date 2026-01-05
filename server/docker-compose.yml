@@ -1,0 +1,36 @@
+version: '3.6'
+services:
+  cms:
+    build: .
+    container_name: cms-container
+    ports:
+      - "5000:5000"
+    restart: always
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - /root/cms:/cms-data
+    networks:
+      - lb-net
+    expose:
+      - 5000
+    depends_on:
+      - mongodb
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    hostname: mongodb
+    networks:
+      - lb-net
+    ports:
+      - 27017:27017
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - /root/cms/db/data:/data/db
+
+networks:
+  lb-net:
+    driver: bridge
